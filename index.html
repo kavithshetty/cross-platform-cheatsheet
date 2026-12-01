@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mobile Dev Cheatsheet</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  :root{
+    --bg:#12141a;
+    --surface:#1a1d26;
+    --surface-2:#21242f;
+    --border:#2b2f3b;
+    --text:#ecedf1;
+    --text-dim:#9297a3;
+    --text-faint:#5b606d;
+    --accent:#e8a33d;
+    --accent-dim:rgba(232,163,61,0.14);
+    --teal:#5fd6c0;
+    --code-bg:#0e1015;
+    --radius:10px;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Space Grotesk',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  ::selection{background:var(--accent-dim);color:var(--accent);}
+
+  a{color:var(--accent);}
+
+  /* ---------- header ---------- */
+  header{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    padding:14px 24px;
+    border-bottom:1px solid var(--border);
+    position:sticky;
+    top:0;
+    background:rgba(18,20,26,0.92);
+    backdrop-filter:blur(8px);
+    z-index:30;
+    flex-wrap:wrap;
+    row-gap:10px;
+  }
+  .menu-btn{
+    display:none;
+    align-items:center;
+    justify-content:center;
+    width:36px;
+    height:36px;
+    flex:0 0 auto;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    border-radius:8px;
+    color:var(--text-dim);
+    cursor:pointer;
+    padding:0;
+  }
+  .menu-btn svg{width:18px;height:18px;stroke:currentColor;}
+  .menu-btn:hover{color:var(--text);border-color:var(--accent);}
+  .brand{
+    display:flex;
+    align-items:baseline;
+    gap:8px;
+    white-space:nowrap;
+  }
+  .brand .mark{
+    font-family:'IBM Plex Mono',monospace;
+    font-weight:600;
+    font-size:14px;
+    color:var(--bg);
+    background:var(--accent);
+    padding:3px 7px;
+    border-radius:5px;
+    letter-spacing:0.02em;
+  }
+  .brand .word{
+    font-weight:600;
+    font-size:17px;
+    letter-spacing:-0.01em;
+  }
+  .brand .sub{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:var(--text-faint);
+    margin-left:2px;
+  }
+
+  /* ---------- framework tabs ---------- */
+  .fw-tabs{
+    display:flex;
+    gap:4px;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    border-radius:9px;
+    padding:3px;
+    flex:0 0 auto;
+  }
+  .fw-tab{
+    background:transparent;
+    border:none;
+    color:var(--text-dim);
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:600;
+    font-size:13px;
+    padding:7px 14px;
+    border-radius:6px;
+    cursor:pointer;
+    white-space:nowrap;
+    transition:background .15s ease,color .15s ease;
+  }
+  .fw-tab:hover{color:var(--text);}
+  .fw-tab.active{
+    background:var(--accent);
+    color:var(--bg);
+  }
+
+  .search-wrap{
+    margin-left:auto;
+    position:relative;
+    width:min(280px,40vw);
+    flex:1 1 140px;
+    max-width:280px;
+  }
+  .search-wrap input{
+    width:100%;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    color:var(--text);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+    padding:8px 12px 8px 30px;
+    border-radius:8px;
+    outline:none;
+    transition:border-color .15s ease;
+  }
+  .search-wrap input:focus{border-color:var(--accent);}
+  .search-wrap input::placeholder{color:var(--text-faint);}
+  .search-wrap svg{
+    position:absolute;
+    left:9px;
+    top:50%;
+    transform:translateY(-50%);
+    width:14px;height:14px;
+    stroke:var(--text-faint);
+  }
+
+  /* ---------- layout ---------- */
+  .shell{
+    display:grid;
+    grid-template-columns:260px 1fr;
+    max-width:1180px;
+    margin:0 auto;
+  }
+
+  .sidebar-backdrop{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.5);
+    z-index:25;
+  }
+
+  nav.sidebar{
+    border-right:1px solid var(--border);
+    padding:18px 10px 60px;
+    height:calc(100vh - 65px);
+    position:sticky;
+    top:65px;
+    overflow-y:auto;
+    background:var(--bg);
+  }
+  nav.sidebar::-webkit-scrollbar{width:6px;}
+  nav.sidebar::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
+
+  .cat-item{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    width:100%;
+    text-align:left;
+    background:transparent;
+    border:none;
+    border-left:2px solid transparent;
+    color:var(--text-dim);
+    padding:9px 12px;
+    border-radius:0 8px 8px 0;
+    cursor:pointer;
+    font-family:'Space Grotesk',sans-serif;
+    font-size:14px;
+    transition:background .12s ease,color .12s ease,border-color .12s ease;
+  }
+  .cat-item:hover{background:var(--surface);color:var(--text);}
+  .cat-item.active{
+    background:var(--accent-dim);
+    color:var(--text);
+    border-left-color:var(--accent);
+  }
+  .cat-item .tag{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--text-faint);
+    white-space:nowrap;
+  }
+  .cat-item.active .tag{color:var(--accent);}
+  .cat-item.hidden{display:none;}
+
+  .no-results{
+    padding:14px 12px;
+    color:var(--text-faint);
+    font-size:13px;
+    font-family:'IBM Plex Mono',monospace;
+    display:none;
+  }
+
+  /* ---------- content ---------- */
+  main{
+    padding:40px 40px 100px;
+    max-width:760px;
+  }
+  #content{animation:fade .22s ease;}
+  @keyframes fade{
+    from{opacity:0;transform:translateY(4px);}
+    to{opacity:1;transform:translateY(0);}
+  }
+
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:var(--accent);
+    margin:0 0 6px;
+  }
+  h1.page-title{
+    font-size:30px;
+    font-weight:700;
+    letter-spacing:-0.01em;
+    margin:0 0 8px;
+  }
+  .page-intro{
+    color:var(--text-dim);
+    font-size:15px;
+    line-height:1.6;
+    margin:0 0 34px;
+    max-width:62ch;
+  }
+
+  section.block{margin-bottom:38px;}
+  section.block h2{
+    font-size:17px;
+    font-weight:600;
+    margin:0 0 10px;
+    padding-bottom:9px;
+    border-bottom:1px solid var(--border);
+  }
+  section.block p{
+    color:var(--text-dim);
+    font-size:14.5px;
+    line-height:1.65;
+    margin:0 0 12px;
+  }
+  section.block p code, li code{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.88em;
+    background:var(--surface-2);
+    color:var(--teal);
+    padding:1px 5px;
+    border-radius:4px;
+  }
+  section.block ul{
+    margin:0 0 14px;
+    padding-left:20px;
+    color:var(--text-dim);
+    font-size:14.5px;
+    line-height:1.65;
+  }
+  section.block li{margin-bottom:6px;}
+  section.block li b, section.block strong{color:var(--text);font-weight:600;}
+
+  pre{
+    background:var(--code-bg);
+    border:1px solid var(--border);
+    border-left:2px solid var(--accent);
+    border-radius:8px;
+    padding:14px 16px;
+    overflow-x:auto;
+    margin:0 0 16px;
+  }
+  pre code{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12.8px;
+    line-height:1.6;
+    color:var(--text);
+    white-space:pre;
+  }
+  .c-kw{color:var(--accent);}
+  .c-str{color:var(--teal);}
+  .c-com{color:var(--text-faint);font-style:italic;}
+  .c-tag{color:var(--teal);}
+
+  table{
+    width:100%;
+    border-collapse:collapse;
+    margin:0 0 16px;
+    font-size:14px;
+  }
+  th,td{
+    text-align:left;
+    padding:8px 10px;
+    border-bottom:1px solid var(--border);
+  }
+  th{
+    color:var(--text-faint);
+    font-family:'IBM Plex Mono',monospace;
+    font-weight:500;
+    font-size:12px;
+    text-transform:none;
+  }
+  td{color:var(--text-dim);}
+  td:first-child, td code{color:var(--text);}
+  td code, th code{
+    font-family:'IBM Plex Mono',monospace;
+    background:var(--surface-2);
+    color:var(--teal);
+    padding:1px 5px;
+    border-radius:4px;
+    font-size:0.9em;
+  }
+
+  .callout{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:12px 14px;
+    font-size:13.5px;
+    color:var(--text-dim);
+    line-height:1.55;
+    margin:0 0 16px;
+  }
+  .callout b{color:var(--text);}
+
+  footer.pagefoot{
+    max-width:760px;
+    margin:0 auto;
+    padding:0 40px 60px;
+    color:var(--text-faint);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+  }
+
+  /* ---------- responsive ---------- */
+  /* Down to ~960px the sidebar just narrows in place (still always visible,
+     side-by-side with the content). Below that it becomes a slide-in
+     drawer opened with the hamburger button, so narrow screens get full
+     width for the content instead of a squeezed two-column layout. */
+  @media (max-width:960px) and (min-width:701px){
+    .shell{grid-template-columns:210px 1fr;}
+    nav.sidebar{padding:16px 8px 40px;}
+    .cat-item{font-size:13.5px;}
+    main{max-width:none;}
+  }
+
+  @media (max-width:700px){
+    header{padding:12px 16px;gap:12px;}
+    .menu-btn{display:inline-flex;}
+    .brand .sub{display:none;}
+    .fw-tabs{order:3;width:100%;}
+    .fw-tab{flex:1;text-align:center;padding:8px 10px;font-size:13px;}
+    .search-wrap{order:2;flex:1 1 auto;max-width:none;width:auto;}
+
+    .shell{
+      display:block;
+      max-width:none;
+    }
+    nav.sidebar{
+      position:fixed;
+      top:0;
+      left:0;
+      height:100vh;
+      width:min(78vw,300px);
+      padding:16px 10px 30px;
+      border-right:1px solid var(--border);
+      box-shadow:12px 0 32px rgba(0,0,0,0.35);
+      transform:translateX(-100%);
+      transition:transform .22s ease;
+      z-index:30;
+    }
+    nav.sidebar.open{transform:translateX(0);}
+    .sidebar-backdrop.open{display:block;}
+    .cat-item{padding:11px 12px;font-size:14.5px;}
+    .cat-item .tag{display:inline;}
+
+    main{padding:22px 16px 80px;max-width:none;}
+    h1.page-title{font-size:23px;}
+    footer.pagefoot{padding:0 16px 50px;max-width:none;}
+  }
+
+  @media (max-width:420px){
+    header{padding:10px 12px;}
+    .brand .word{font-size:15px;}
+    .fw-tab{padding:7px 6px;font-size:12px;}
+    main{padding:18px 14px 70px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <button class="menu-btn" id="menu-btn" aria-label="Toggle categories">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
+  </button>
+  <div class="brand">
+    <span class="mark">⟡</span>
+    <span class="word">Cheatsheet</span>
+    <span class="sub">for experienced devs</span>
+  </div>
+  <div class="fw-tabs" id="fw-tabs">
+    <button class="fw-tab" data-fw="rn">React Native</button>
+    <button class="fw-tab" data-fw="flutter">Flutter</button>
+    <button class="fw-tab" data-fw="git">Git</button>
+  </div>
+  <div class="search-wrap">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+    <input id="search" type="text" placeholder="Filter categories…" autocomplete="off">
+  </div>
+</header>
+
+<div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar"></nav>
+  <main>
+    <div id="content"></div>
+  </main>
+</div>
+
+<footer class="pagefoot" id="pagefoot">click any category to jump straight to it</footer>
+
+<script>
+/* ---------------- syntax highlight (lightweight) ---------------- */
+function hl(code){
+  const esc = code
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;');
+  const pattern = /(\/\/.*$)|('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")|\b(import|from|export|default|const|let|var|function|return|new|typeof|interface|type|extends|async|await|if|else|for|of|in|true|false|null|undefined)\b|(&lt;\/?[A-Za-z][\w.]*)/gm;
+  return esc.replace(pattern, (m, comment, str, kw, tag) => {
+    if (comment) return '<span class="c-com">'+comment+'</span>';
+    if (str) return '<span class="c-str">'+str+'</span>';
+    if (kw) return '<span class="c-kw">'+kw+'</span>';
+    if (tag) return '<span class="c-tag">'+tag+'</span>';
+    return m;
+  });
+}
+function code(str){ return '<pre><code>'+hl(str)+'</code></pre>'; }
+
+/* ---------------- content data: React Native ---------------- */
+const RN_CATEGORIES = [
+{
+  id:'setup', name:'Setup', tag:'npx', keywords:'expo cli install init project sdk 58 rn 0.88',
+  intro:'Two ways in: Expo (managed, fast) or bare React Native CLI (full native control). Default to Expo unless you have a specific reason not to. As of late 2026, current is Expo SDK 58 / React Native 0.88 — and there is no "architecture toggle" to think about anymore (see the callout below).',
+  blocks:[
+    { h:'Create a project', p:'Expo is the recommended default — faster iteration, OTA updates via EAS, and native customization is still available through config plugins and Expo Modules 2.0.',
+      code:`# Expo (recommended default) — SDK 58, bundles RN 0.88
+npx create-expo-app@latest MyApp
+cd MyApp && npx expo start
+
+# React Native CLI (bare, full native control)
+npx @react-native-community/cli init MyApp
+cd MyApp && npx react-native run-ios / run-android
+
+# Add native code to an Expo app later
+npx expo prebuild` },
+    { h:'The New Architecture is no longer optional', p:'Since React Native 0.82 (and Expo SDK 55+), the legacy architecture has been removed outright — there\'s no <code>newArchEnabled</code> flag to flip anymore, it\'s simply how RN runs now. If you\'re on an older codebase still disabling it, that\'s the first upgrade to do before anything else.' },
+    { h:'When to choose bare CLI', list:[
+      'You need deep native customization outside <code>ios/</code> / <code>android/</code>.',
+      'You depend on a legacy native library with no Expo/config-plugin support (increasingly rare).',
+      'Otherwise: Expo covers nearly everything, including custom native modules via config plugins.'
+    ]},
+    { h:'TypeScript', p:'The default template ships with TypeScript already. If retrofitting an older JS project:',
+      code:`npm i -D typescript @types/react @types/react-native` }
+  ]
+},
+{
+  id:'components', name:'Core Components', tag:'<View>', keywords:'view text image textinput pressable flexbox jsx',
+  intro:'React Native maps DOM concepts to native primitives. All text must live inside a Text component — there is no bare text node like on the web.',
+  blocks:[
+    { h:'Web → RN mapping', table:{
+      head:['Web','React Native'],
+      rows:[
+        ['<code>div</code>','<code>View</code>'],
+        ['<code>span</code> / <code>p</code>','<code>Text</code> (all text MUST be inside <code>&lt;Text&gt;</code>)'],
+        ['<code>img</code>','<code>Image</code> / <code>expo-image</code>'],
+        ['<code>input</code>','<code>TextInput</code>'],
+        ['<code>button</code> / <code>a</code>','<code>Pressable</code> (preferred), <code>TouchableOpacity</code>'],
+        ['scrollable list','<code>ScrollView</code> (small) / <code>FlatList</code> / <code>FlashList</code> (large, virtualized)'],
+        ['CSS','<code>StyleSheet.create</code> (Flexbox subset, no cascade)']
+      ]}},
+    { h:'A basic component', code:`import { View, Text, Pressable, StyleSheet } from 'react-native';
+
+function Card({ title, onPress }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+    >
+      <Text style={styles.title}>{title}</Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { padding: 16, borderRadius: 12, backgroundColor: '#1e1e1e' },
+  pressed: { opacity: 0.7 },
+  title: { color: '#fff', fontSize: 16, fontWeight: '600' },
+});` },
+    { h:'What is actually different from web CSS', list:[
+      '<code>flexDirection</code> defaults to <b>column</b>, not row.',
+      'No <code>%</code> units beyond width/height; no <code>em</code> / <code>rem</code>.',
+      'Styles never cascade — a style object only applies to its own component.',
+      'Units are unitless density-independent pixels.',
+      '<code>gap</code> has been supported for a while now (0.71+) — safe to rely on.'
+    ]}
+  ]
+},
+{
+  id:'lists', name:'Lists & Virtualization', tag:'<FlatList>', keywords:'flatlist flashlist scrollview virtualization performance',
+  intro:'Never map a long array into a ScrollView. Always virtualize once a list can grow past a screenful.',
+  blocks:[
+    { h:'FlatList basics', code:`import { FlatList } from 'react-native';
+
+<FlatList
+  data={items}
+  keyExtractor={(item) => item.id}
+  renderItem={({ item }) => <Card title={item.title} onPress={() => {}} />}
+  onEndReached={loadMore}
+  onEndReachedThreshold={0.5}
+  ListEmptyComponent={<EmptyState />}
+  getItemLayout={(data, i) => ({ length: ROW_H, offset: ROW_H * i, index: i })}
+/>` },
+    { h:'FlashList', p:'For very large or complex lists, prefer <code>@shopify/flash-list</code> — the same API as FlatList, with much better performance via cell recycling.' },
+    { h:'Rules to not break virtualization', list:[
+      'Never nest two <code>FlatList</code>/<code>ScrollView</code> of the same scroll orientation.',
+      'Never put a <code>FlatList</code> inside a <code>ScrollView</code> without <code>scrollEnabled={false}</code>.',
+      'Set <code>getItemLayout</code> whenever row height is fixed — skips a measurement pass.'
+    ]}
+  ]
+},
+{
+  id:'styling', name:'Styling', tag:'StyleSheet', keywords:'css flexbox platform select safe area nativewind',
+  intro:'StyleSheet.create is fast and predictable. Reach for a styling library only once the plain object approach gets unwieldy.',
+  blocks:[
+    { h:'Conditional & array styles', code:`<View style={[styles.base, isActive && styles.active, customStyle]} />` },
+    { h:'Platform-specific styling', code:`import { Platform, StyleSheet } from 'react-native';
+
+const styles = StyleSheet.create({
+  shadow: Platform.select({
+    ios: { shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 4 },
+    android: { elevation: 4 },
+  }),
+});` },
+    { h:'Safe areas & responsive sizing', code:`import { useSafeAreaInsets } from 'react-native-safe-area-context';
+const insets = useSafeAreaInsets();
+<View style={{ paddingTop: insets.top }} />
+
+import { useWindowDimensions } from 'react-native';
+const { width, height } = useWindowDimensions(); // reactive to rotation` },
+    { h:'Styling libraries', p:'Common options: <code>nativewind</code> (Tailwind for RN), <code>styled-components</code>, <code>@shopify/restyle</code>. Plain <code>StyleSheet</code> is usually the fastest and simplest choice.' }
+  ]
+},
+{
+  id:'navigation', name:'Navigation', tag:'expo router', keywords:'stack tabs drawer expo router routing screens',
+  intro:'Expo Router (file-based, built on React Navigation underneath) is now the default most new apps start with. Plain React Navigation is still what Expo Router sits on top of, and is still the right call if you want to wire navigators by hand.',
+  blocks:[
+    { h:'Install', code:`npm i @react-navigation/native @react-navigation/native-stack
+npx expo install react-native-screens react-native-safe-area-context` },
+    { h:'A basic stack', code:`const Stack = createNativeStackNavigator();
+
+<NavigationContainer>
+  <Stack.Navigator screenOptions={{ headerShown: true }}>
+    <Stack.Screen name="Home" component={HomeScreen} />
+    <Stack.Screen name="Details" component={DetailsScreen} options={{ title: 'Details' }} />
+  </Stack.Navigator>
+</NavigationContainer>` },
+    { h:'Typed params', code:`type RootStackParamList = { Home: undefined; Details: { id: string } };
+type Props = NativeStackScreenProps<RootStackParamList, 'Details'>;
+
+function DetailsScreen({ route, navigation }: Props) {
+  const { id } = route.params;
+  navigation.navigate('Home');
+  navigation.goBack();
+}` },
+    { h:'Notes', list:[
+      'Also common: <code>@react-navigation/bottom-tabs</code>, <code>@react-navigation/drawer</code>.',
+      '<b>Expo Router</b> (file-based, like Next.js) is the default most new Expo apps reach for — the <code>app/</code> directory defines routes automatically, and it\'s React Navigation underneath.',
+      'Deep linking: configure the <code>linking</code> prop on <code>NavigationContainer</code>, or it\'s automatic with Expo Router.'
+    ]}
+  ]
+},
+{
+  id:'state', name:'State Management', tag:'zustand', keywords:'redux context react query tanstack forms hook form jotai legend-state',
+  intro:'Match the tool to the shape of the state — most apps need at most two of these at once. Zustand is still the most common default; Jotai keeps growing as the atomic alternative, and Legend-State shows up where fine-grained reactive performance really matters.',
+  blocks:[
+    { h:'Pick by need', table:{
+      head:['Need','Tool'],
+      rows:[
+        ['Local component state','<code>useState</code> / <code>useReducer</code>'],
+        ['Cross-tree, low-frequency updates','Context API'],
+        ['Global client state','<code>zustand</code> (lightweight, no boilerplate) or <code>jotai</code> (atomic)'],
+        ['Server/cache state (API data)','<code>@tanstack/react-query</code> (handles caching, refetch, offline)'],
+        ['Complex app-wide state','<code>redux-toolkit</code> (heavier, still common at scale)'],
+        ['Fine-grained reactive perf','<code>legend-state</code> (observable-based, skips re-renders entirely)'],
+        ['Forms','<code>react-hook-form</code>']
+      ]}},
+    { h:'zustand', code:`import { create } from 'zustand';
+
+const useStore = create((set) => ({
+  count: 0,
+  inc: () => set((s) => ({ count: s.count + 1 })),
+}));
+
+const count = useStore((s) => s.count); // selective subscription = fewer re-renders` },
+    { h:'react-query', code:`const { data, isLoading, error } = useQuery({
+  queryKey: ['user', userId],
+  queryFn: () => fetchUser(userId),
+});` }
+  ]
+},
+{
+  id:'animation', name:'Gestures & Animation', tag:'reanimated 4', keywords:'gesture handler reanimated worklet spring animated api worklets css',
+  intro:'Reanimated runs animation logic on the UI thread via worklets — no bridge round-trips, smooth 60/120fps. Reanimated 4 is current and requires the New Architecture (which is mandatory anyway — see Setup).',
+  blocks:[
+    { h:'Install', code:`npx expo install react-native-reanimated react-native-gesture-handler
+# worklets now live in their own package (react-native-worklets),
+# pulled in automatically as a dependency of Reanimated 4 —
+# just point the Babel plugin at it:
+#   plugins: ['react-native-worklets/plugin']` },
+    { h:'The two pieces', list:[
+      '<b>react-native-gesture-handler</b> — native-driven gesture recognition (swipe, pan, pinch), replaces the legacy <code>PanResponder</code>.',
+      '<b>react-native-reanimated</b> (v4) — worklets run on the UI thread for smooth animation without JS bridge round-trips. Reanimated 4 also adds a declarative CSS-style animations/transitions API for state-driven animation that needs no shared values at all.'
+    ]},
+    { h:'A spring animation', code:`import Animated, { useSharedValue, useAnimatedStyle, withSpring } from 'react-native-reanimated';
+
+function Box() {
+  const scale = useSharedValue(1);
+  const style = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  return (
+    <Animated.View style={style}>
+      <Pressable onPress={() => (scale.value = withSpring(scale.value === 1 ? 1.2 : 1))}>
+        <Text>Tap</Text>
+      </Pressable>
+    </Animated.View>
+  );
+}` },
+    { h:'Note', p:'The legacy <code>Animated</code> API (core RN) still works fine for simple fade/slide. Reach for Reanimated once gestures are involved.' }
+  ]
+},
+{
+  id:'networking', name:'Networking & Storage', tag:'fetch', keywords:'asyncstorage mmkv securestore api http',
+  intro:'fetch works natively out of the box. Storage choice depends on how sensitive and how large the data is.',
+  blocks:[
+    { h:'Fetch', code:`// No polyfill needed
+const res = await fetch('https://api.example.com/data');` },
+    { h:'Persistent key-value storage', code:`import AsyncStorage from '@react-native-async-storage/async-storage';
+await AsyncStorage.setItem('token', value);
+const token = await AsyncStorage.getItem('token');
+
+// Faster alternative (sync API, better perf)
+import { MMKV } from 'react-native-mmkv';
+const storage = new MMKV();
+storage.set('token', value);` },
+    { h:'Secure storage (tokens, secrets)', code:`import * as SecureStore from 'expo-secure-store';
+await SecureStore.setItemAsync('token', value);` }
+  ]
+},
+{
+  id:'native', name:'Native Modules & Platform APIs', tag:'Platform.OS', keywords:'ios android turbomodules fabric new architecture linking',
+  intro:'Reach for Expo SDK modules for device APIs first — they handle permissions and platform quirks for you.',
+  blocks:[
+    { h:'Platform branching', code:`import { Platform, Alert, Linking } from 'react-native';
+
+if (Platform.OS === 'ios') { /* ... */ }
+Platform.OS === 'android' && Platform.Version; // API level
+
+Alert.alert('Title', 'Message', [{ text: 'OK', onPress: () => {} }]);
+Linking.openURL('https://example.com');` },
+    { h:'File-based platform overrides', p:'RN auto-picks the right file at build time:', code:`Button.ios.tsx
+Button.android.tsx
+Button.tsx // fallback` },
+    { h:'Device APIs', p:'Prefer Expo SDK modules — <code>expo-camera</code>, <code>expo-location</code>, <code>expo-notifications</code> — for camera, location, notifications, and biometrics. They work in the bare workflow too via config plugins.' },
+    { h:'Writing a custom native module', p:'TurboModules / Fabric are simply how native modules work now (New Architecture is mandatory — see Setup). The old bridge-based <code>NativeModules</code> API is gone, not just discouraged. For Expo projects, <b>Expo Modules 2.0</b> lets you write a native module as a plain Swift or Kotlin class with annotations instead of the old DSL — faster synchronous calls, and TurboModules on 0.88+ also support passing raw <code>ArrayBuffer</code>s across the JS/native boundary.' }
+  ]
+},
+{
+  id:'performance', name:'Performance', tag:'memo()', keywords:'hermes new architecture profiling fps rerender hermes v1',
+  intro:'Most performance problems trace back to unnecessary re-renders or an unvirtualized list. Two things that used to be checklist items — Hermes and the New Architecture — are no longer things you opt into; they\'re just how RN runs today.',
+  blocks:[
+    { h:'Checklist', list:[
+      'Use <code>FlatList</code>/<code>FlashList</code>, never map + <code>ScrollView</code>, for long lists.',
+      'Memoize with <code>React.memo</code>, <code>useMemo</code>, <code>useCallback</code> for props passed into list items.',
+      'Avoid inline function/object literals in <code>renderItem</code> — causes re-renders.',
+      'Use <code>useAnimatedStyle</code>/Reanimated worklets instead of <code>setState</code> for per-frame animation.',
+      '<b>Hermes V1</b> and the <b>New Architecture</b> are on by default and can no longer be disabled (RN 0.84+ / 0.82+) — nothing to configure here anymore.',
+      'Profile with the React Native DevTools profiler (built in, replaces Flipper for most cases) or the React DevTools Profiler.',
+      'Use <code>expo-image</code> over the core <code>Image</code> — better caching and memory handling.',
+      'Avoid triggering re-renders in scroll handlers — use <code>useAnimatedScrollHandler</code> for scroll-linked UI.',
+      'Lazy-load heavy screens with <code>React.lazy</code> + <code>Suspense</code>, or the navigator\'s lazy screen mounting.'
+    ]}
+  ]
+},
+{
+  id:'debugging', name:'Debugging', tag:'rn devtools', keywords:'devtools logs adb metro chrome inspector flipper archived',
+  intro:'React Native DevTools is now the standard — Flipper is archived in Expo\'s docs and no longer the default recommendation.',
+  blocks:[
+    { h:'React Native DevTools', code:`# Press 'j' in the Metro terminal, or shake device → "Open DevTools"
+# Chrome-DevTools-based: console, network, React component tree,
+# and a Profiler tab built for Hermes + the New Architecture.
+
+npx react-devtools     # standalone React inspector` },
+    { h:'Logs', code:`npx react-native log-ios
+npx react-native log-android
+adb logcat *:S ReactNative:V ReactNativeJS:V` },
+    { h:'Tools', list:[
+      '<b>React Native DevTools</b> (built in since 0.73, the default now) — console, network, component tree and profiling without any extra install.',
+      '<b>Flipper</b> — archived by Expo and largely superseded; only reach for it on an older bare RN project that still depends on a Flipper-specific plugin.',
+      '<b>Reactotron</b> — alternative debugger, still popular for Redux/state inspection.',
+      'Shake device (or <code>Cmd+D</code> iOS sim / <code>Cmd+M</code> Android emulator) → Dev Menu → Fast Refresh, Reload, Inspector.'
+    ]}
+  ]
+},
+{
+  id:'testing', name:'Testing', tag:'jest', keywords:'testing library detox maestro e2e unit',
+  intro:'Unit/component tests with Jest + Testing Library. For end-to-end, Maestro has become the default pick — Detox still exists but teams have been migrating off it for speed and flakiness reasons.',
+  blocks:[
+    { h:'Install', code:`npm i -D jest @testing-library/react-native jest-expo` },
+    { h:'A component test', code:`import { render, screen, fireEvent } from '@testing-library/react-native';
+
+test('button increments count', () => {
+  render(<Counter />);
+  fireEvent.press(screen.getByText('Increment'));
+  expect(screen.getByText('Count: 1')).toBeTruthy();
+});` },
+    { h:'End-to-end', p:'<b>Maestro</b> (YAML-based flows, no native build step, far less flaky) is now the common default. <b>Detox</b> (RN-specific, gray-box) is still around for teams already invested in it, but most new projects reach for Maestro first. Mock native modules in your Jest setup for anything touching device APIs.' }
+  ]
+},
+{
+  id:'deploy', name:'Build & Deploy', tag:'eas build', keywords:'eas expo application services app store play store ota codepush',
+  intro:'EAS covers build, submit, and OTA updates for both Expo and bare RN projects.',
+  blocks:[
+    { h:'EAS workflow', code:`npx eas build --platform ios
+npx eas build --platform android
+npx eas submit --platform ios     # to App Store Connect
+npx eas update                    # OTA JS/asset update, no store review` },
+    { h:'Bare RN CLI manual builds', code:`cd ios && pod install && xcodebuild ...
+cd android && ./gradlew assembleRelease` },
+    { h:'Notes', list:[
+      '<b>CodePush</b> (App Center) is legacy for OTA — most teams now use <b>EAS Update</b>.',
+      'App icons/splash: <code>expo-splash-screen</code> + config in <code>app.json</code>, or native asset catalogs in the bare workflow.',
+      'Env vars: <code>react-native-dotenv</code>, or Expo\'s <code>EXPO_PUBLIC_*</code> prefix convention — never bundle real secrets client-side.',
+      'Targeting iOS 27 (current SDK\'s minimum): apps now use the scene-based <code>SceneDelegate</code> life cycle — if you\'ve customized <code>AppDelegate.swift</code> directly, that needs migrating.'
+    ]}
+  ]
+},
+{
+  id:'gotchas', name:'Common Gotchas', tag:'!', keywords:'errors bugs fixes cache pods keyboard scrollview',
+  intro:'The recurring issues that cost the most debugging time in practice.',
+  blocks:[
+    { h:'The usual suspects', list:[
+      '<b>Text outside <code>&lt;Text&gt;</code></b> throws — RN doesn\'t allow raw strings in <code>View</code>.',
+      '<b><code>ScrollView</code> won\'t scroll</b>: check <code>flex: 1</code> on the parent, and <code>contentContainerStyle</code> vs <code>style</code> confusion.',
+      '<b>KeyboardAvoidingView</b> needed on iOS for inputs near the bottom (<code>behavior="padding"</code>); Android is usually handled by <code>windowSoftInputMode</code> in the manifest.',
+      '<b>Metro cache issues</b>: <code>npx react-native start --reset-cache</code> or <code>npx expo start -c</code>.',
+      '<b>Fast Refresh doesn\'t pick up native changes</b> — a full rebuild is needed after adding native deps.',
+      '<b>iOS pods out of sync</b>: <code>cd ios && pod install</code> after any native dependency change.',
+      '<b>Android release build crashes but debug works</b>: usually ProGuard/R8 stripping a class — check <code>proguard-rules.pro</code>.',
+      '<b>Images not showing on Android</b> in dev: check <code>usesCleartextTraffic</code> if loading from <code>http://</code> instead of <code>https://</code>.'
+    ]}
+  ]
+},
+{
+  id:'stack', name:'Recommended Stack', tag:'late 2026', keywords:'baseline recommended libraries opinionated defaults sdk 58 rn 0.88',
+  intro:'An opinionated default if you\'re starting fresh and don\'t have constraints pulling you elsewhere. Current as of Expo SDK 58 / React Native 0.88.',
+  blocks:[
+    { h:'Baseline', table:{
+      head:['Layer','Pick'],
+      rows:[
+        ['Framework','Expo SDK 58 (New Architecture, mandatory) + Expo Router'],
+        ['Language','TypeScript'],
+        ['Navigation','Expo Router (React Navigation underneath)'],
+        ['State','Zustand (client) + TanStack Query (server)'],
+        ['Styling','NativeWind or plain StyleSheet'],
+        ['Animation','Reanimated 4 + Gesture Handler'],
+        ['Forms','React Hook Form + Zod validation'],
+        ['Testing','Jest + Testing Library + Maestro (E2E)'],
+        ['CI/CD','EAS Build + EAS Update']
+      ]}}
+  ]
+}
+];
+
+/* ---------------- content data: Flutter ---------------- */
+const FLUTTER_CATEGORIES = [
+{
+  id:'setup', name:'Setup', tag:'flutter create', keywords:'flutter dart sdk install channel fvm version 3.50 3.14',
+  intro:'One SDK, no managed-vs-bare split like React Native — Flutter compiles to native ARM/x86 on every target. Current stable is Flutter 3.50 / Dart 3.14 (Nov 2026).',
+  blocks:[
+    { h:'Create a project', p:'The CLI scaffolds everything — platform folders, a working build, and a counter-app starting point.',
+      code:`flutter create my_app
+cd my_app && flutter run
+
+# check your setup (SDK, platforms, licenses, devices)
+flutter doctor` },
+    { h:'Channels & version pinning', p:'Flutter ships on four channels — <code>stable</code> is what you want for anything shipping. Pin the SDK version per project with FVM so CI and teammates match exactly:',
+      code:`flutter channel stable
+flutter upgrade
+
+# per-project SDK pinning (recommended for teams)
+dart pub global activate fvm
+fvm install 3.50.0
+fvm use 3.50.0
+fvm flutter run` },
+    { h:'Design systems are no longer bundled in the SDK', p:'As of Flutter 3.50, Material and Cupertino widgets are deprecated inside the core SDK in favor of standalone <code>package:material_ui</code> and <code>package:cupertino_ui</code> packages. New projects pull them in as regular pub dependencies; existing code migrates with <code>dart fix --apply --code=migrate_design_widgets</code>.' }
+  ]
+},
+{
+  id:'widgets', name:'Core Widgets', tag:'Widget', keywords:'stateless stateful statefulwidget build context scaffold',
+  intro:'Everything is a widget. The widget tree is rebuilt (cheaply) on every state change — Flutter diffs it and only touches the real render objects that changed.',
+  blocks:[
+    { h:'Stateless vs Stateful', code:`// No internal state — rebuilds only when a parent passes new data
+class Greeting extends StatelessWidget {
+  const Greeting({super.key, required this.name});
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text('Hello, \${name}');
+  }
+}
+
+// Holds its own mutable state via setState
+class Counter extends StatefulWidget {
+  const Counter({super.key});
+  @override
+  State<Counter> createState() => _CounterState();
+}
+
+class _CounterState extends State<Counter> {
+  int count = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return ElevatedButton(
+      onPressed: () => setState(() => count++),
+      child: Text('Count: \$count'),
+    );
+  }
+}` },
+    { h:'Layout basics', table:{
+      head:['Need','Widget'],
+      rows:[
+        ['Vertical stack','<code>Column</code>'],
+        ['Horizontal stack','<code>Row</code>'],
+        ['Overlap children','<code>Stack</code>'],
+        ['Single child, padding/sizing/decoration','<code>Container</code> / <code>Padding</code> / <code>SizedBox</code>'],
+        ['Scrollable area','<code>SingleChildScrollView</code> / <code>ListView</code>'],
+        ['Screen scaffolding (app bar, body, FAB)','<code>Scaffold</code>']
+      ]}},
+    { h:'Things that trip up devs coming from the web', list:[
+      'There is no implicit block layout — <code>Column</code>/<code>Row</code> size to their children unless told otherwise (<code>Expanded</code>, <code>Flexible</code>).',
+      '<code>setState</code> rebuilds the whole widget subtree below it — push state down to keep rebuilds cheap.',
+      '<code>BuildContext</code> is scoped to its widget\'s position in the tree — using one after its widget unmounts is a common async-gap bug.'
+    ]}
+  ]
+},
+{
+  id:'lists', name:'Lists & Scrolling', tag:'ListView.builder', keywords:'listview sliver customscrollview virtualization performance',
+  intro:'ListView.builder already lazily builds and recycles off-screen items — there\'s no separate "virtualized list" library to reach for like in RN.',
+  blocks:[
+    { h:'ListView.builder', code:`ListView.builder(
+  itemCount: items.length,
+  itemBuilder: (context, index) {
+    final item = items[index];
+    return ListTile(
+      title: Text(item.title),
+      onTap: () => onTap(item),
+    );
+  },
+)` },
+    { h:'Slivers for custom scroll effects', p:'When you need a collapsing app bar, mixed scrollable sections, or a grid + list in one scroll view, drop down to <code>CustomScrollView</code> and slivers:',
+      code:`CustomScrollView(
+  slivers: [
+    SliverAppBar(title: const Text('Feed'), pinned: true, expandedHeight: 200),
+    SliverList(
+      delegate: SliverChildBuilderDelegate(
+        (context, i) => ListTile(title: Text('Item \$i')),
+        childCount: items.length,
+      ),
+    ),
+  ],
+)` },
+    { h:'Rules of thumb', list:[
+      'Always give <code>ListView.builder</code> an <code>itemCount</code> — without it you lose lazy building.',
+      'Use <code>const</code> constructors on list item widgets wherever possible — skips rebuild work entirely.',
+      '<code>shrinkWrap: true</code> inside another scrollable disables the lazy-building optimization — avoid nesting scrollables when you can use slivers instead.'
+    ]}
+  ]
+},
+{
+  id:'styling', name:'Styling & Theming', tag:'ThemeData', keywords:'theme textstyle mediaquery responsive material cupertino design system',
+  intro:'Styling is centralized through a ThemeData object rather than per-element style props — one theme change updates the whole app.',
+  blocks:[
+    { h:'App-wide theme', code:`MaterialApp(
+  theme: ThemeData(
+    colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
+    textTheme: const TextTheme(
+      titleLarge: TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
+    ),
+  ),
+  darkTheme: ThemeData.dark(),
+  themeMode: ThemeMode.system,
+  home: const HomePage(),
+)` },
+    { h:'Reading theme & screen info', code:`final theme = Theme.of(context);
+final isDark = theme.brightness == Brightness.dark;
+
+final size = MediaQuery.sizeOf(context);     // avoids full rebuild on unrelated MediaQuery changes
+final padding = MediaQuery.paddingOf(context); // safe-area insets` },
+    { h:'Design systems are separate packages now', p:'Since Flutter 3.50, <code>package:material_ui</code> and <code>package:cupertino_ui</code> ship independently of the SDK and version on their own schedule — useful if you want to track a specific Material release without waiting on a full Flutter upgrade.' },
+    { h:'Responsive layout', p:'No built-in breakpoint system — most teams use <code>LayoutBuilder</code> or a small package like <code>responsive_framework</code> to branch layout by width.' }
+  ]
+},
+{
+  id:'navigation', name:'Navigation', tag:'go_router', keywords:'navigator routing routes deep linking',
+  intro:'go_router is the de facto standard — declarative, URL-based, and endorsed by the Flutter team for anything beyond a trivial push/pop stack.',
+  blocks:[
+    { h:'Install', code:`flutter pub add go_router` },
+    { h:'Declaring routes', code:`final router = GoRouter(
+  routes: [
+    GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
+    GoRoute(
+      path: '/details/:id',
+      builder: (context, state) => DetailsScreen(id: state.pathParameters['id']!),
+    ),
+  ],
+);
+
+MaterialApp.router(routerConfig: router);` },
+    { h:'Navigating', code:`context.go('/details/42');   // replace the stack
+context.push('/details/42'); // push on top
+context.pop();` },
+    { h:'Notes', list:[
+      'go_router handles deep links and web URLs out of the box — paths map directly to app state.',
+      'Plain <code>Navigator.push</code>/<code>MaterialPageRoute</code> still works fine for a simple, shallow stack with no deep-link needs.',
+      'Nested navigators (bottom-tab-style, each tab keeping its own stack) use <code>StatefulShellRoute</code>.'
+    ]}
+  ]
+},
+{
+  id:'state', name:'State Management', tag:'riverpod', keywords:'provider bloc getx riverpod cubit state notifier',
+  intro:'Riverpod and Bloc are the two production-grade standards; Provider is still common in older codebases, and GetX keeps a loyal but shrinking following.',
+  blocks:[
+    { h:'Pick by need', table:{
+      head:['Need','Tool'],
+      rows:[
+        ['Modern default, compile-safe DI + state','<code>riverpod</code> / <code>flutter_riverpod</code>'],
+        ['Strict unidirectional event→state, large teams','<code>flutter_bloc</code> (Bloc or the simpler Cubit)'],
+        ['Legacy / simple InheritedWidget wrapper','<code>provider</code> (still fine, less actively pushed forward)'],
+        ['All-in-one (DI + routing + state), smaller teams','<code>get</code> (GetX) — popular but more "magic", less testable'],
+        ['Server/cache state (API data)','<code>riverpod</code>\'s <code>FutureProvider</code>/<code>AsyncNotifier</code>, or <code>dio</code> + manual caching']
+      ]}},
+    { h:'Riverpod', code:`final counterProvider = NotifierProvider<CounterNotifier, int>(CounterNotifier.new);
+
+class CounterNotifier extends Notifier<int> {
+  @override
+  int build() => 0;
+  void increment() => state++;
+}
+
+// in a widget
+class CounterText extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final count = ref.watch(counterProvider);
+    return Text('\$count');
+  }
+}` },
+    { h:'Bloc / Cubit', code:`class CounterCubit extends Cubit<int> {
+  CounterCubit() : super(0);
+  void increment() => emit(state + 1);
+}
+
+// in a widget
+BlocBuilder<CounterCubit, int>(
+  builder: (context, count) => Text('\$count'),
+)` }
+  ]
+},
+{
+  id:'animation', name:'Animations', tag:'AnimationController', keywords:'implicit explicit hero animatedcontainer animationcontroller tween',
+  intro:'Flutter splits animation into two tiers: implicit (declarative, for simple property changes) and explicit (an AnimationController you drive yourself).',
+  blocks:[
+    { h:'Implicit animation — the easy 90% case', code:`AnimatedContainer(
+  duration: const Duration(milliseconds: 250),
+  curve: Curves.easeOut,
+  width: isExpanded ? 200 : 100,
+  color: isExpanded ? Colors.indigo : Colors.grey,
+  child: child,
+)` },
+    { h:'Explicit animation — full control', code:`class Pulse extends StatefulWidget {
+  const Pulse({super.key, required this.child});
+  final Widget child;
+  @override
+  State<Pulse> createState() => _PulseState();
+}
+
+class _PulseState extends State<Pulse> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 600),
+  )..repeat(reverse: true);
+
+  @override
+  Widget build(BuildContext context) {
+    return ScaleTransition(
+      scale: Tween(begin: 0.95, end: 1.05).animate(
+        CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
+      ),
+      child: widget.child,
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+}` },
+    { h:'Hero transitions', p:'Wrap a widget in both the source and destination route with the same <code>Hero(tag: ..., child: ...)</code> — Flutter animates the shared element across the navigation transition automatically.' }
+  ]
+},
+{
+  id:'networking', name:'Networking & Storage', tag:'dio', keywords:'http dio shared preferences hive sqflite secure storage',
+  intro:'The built-in http package covers basics; dio is the common upgrade once you need interceptors, timeouts, and cancellation.',
+  blocks:[
+    { h:'HTTP', code:`// Simple cases
+final res = await http.get(Uri.parse('https://api.example.com/data'));
+
+// dio — interceptors, timeouts, cancel tokens, form data
+final dio = Dio(BaseOptions(baseUrl: 'https://api.example.com'));
+final res = await dio.get('/data');` },
+    { h:'Local storage', table:{
+      head:['Need','Package'],
+      rows:[
+        ['Simple key-value prefs','<code>shared_preferences</code>'],
+        ['Fast local object/NoSQL store','<code>hive_ce</code> (community-maintained fork; original <code>hive</code> is largely unmaintained)'],
+        ['Relational / SQL','<code>sqflite</code> or <code>drift</code> (type-safe query builder on top of sqlite)'],
+        ['Secrets / tokens','<code>flutter_secure_storage</code> (Keychain on iOS, Keystore on Android)']
+      ]}}
+  ]
+},
+{
+  id:'native', name:'Native Interop', tag:'FFIgen', keywords:'platform channel method channel ffigen jnigen native interop pigeon',
+  intro:'Platform channels (MethodChannel) are still how most plugins talk to native code, but direct FFI interop (FFIgen for iOS/macOS, JNIgen for Android) is now stable and increasingly how new plugins are built.',
+  blocks:[
+    { h:'Method channel (the classic approach)', code:`// Dart side
+const channel = MethodChannel('com.example.app/battery');
+final level = await channel.invokeMethod<int>('getBatteryLevel');
+
+// Android (Kotlin) side, inside your MainActivity
+MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.example.app/battery")
+  .setMethodCallHandler { call, result ->
+    if (call.method == "getBatteryLevel") {
+      result.success(getBatteryLevel())
+    }
+  }` },
+    { h:'Direct interop is now the modern path', p:'<b>FFIgen</b> (calls into Objective-C/C/Swift via C interop) and <b>JNIgen</b> (calls into Java/Kotlin) generate type-safe Dart bindings directly from native headers — no hand-written platform-channel boilerplate, and <code>package:pigeon</code> now uses these generators under the hood rather than raw method channels.' },
+    { h:'When to use what', list:[
+      'Pulling in an existing well-maintained plugin from pub.dev covers most needs — check there first.',
+      'Writing your own thin wrapper around a native SDK: reach for FFIgen/JNIgen over hand-rolled platform channels for new code.',
+      'Platform channels remain fine for simple, infrequent native calls — the overhead only matters at high call volume.'
+    ]}
+  ]
+},
+{
+  id:'performance', name:'Performance', tag:'const', keywords:'repaintboundary impeller const build method rerender devtools profiler',
+  intro:'Flutter\'s rendering is fast by default — most performance problems come from unnecessary rebuilds or bloated build methods, not the framework itself.',
+  blocks:[
+    { h:'Checklist', list:[
+      'Mark widgets <code>const</code> wherever the constructor args don\'t change — Flutter skips rebuilding them entirely.',
+      'Keep <code>build()</code> methods small; extract subtrees into their own widgets so a single <code>setState</code> doesn\'t rebuild everything.',
+      'Use <code>RepaintBoundary</code> around expensive-to-paint subtrees (complex custom painters, frequently-animating widgets) to isolate repaints.',
+      'Use <code>ListView.builder</code>/slivers, never build an unbounded list eagerly with a plain <code>Column</code>.',
+      '<b>Impeller</b> is the default rendering engine on iOS (mandatory, no opt-out) and Android API 29+ with Vulkan; it\'s what gives consistently smooth animation without the old shader-compilation jank.',
+      'Profile with Flutter DevTools\' Performance and raster-stats views before guessing — "it feels slow" almost always has a specific rebuild or paint culprit.',
+      'Prefer <code>select()</code>/fine-grained watching in Riverpod (or equivalent in your state tool) so a widget only rebuilds on the slice of state it actually reads.'
+    ]}
+  ]
+},
+{
+  id:'debugging', name:'Debugging', tag:'DevTools', keywords:'flutter devtools inspector logging breakpoints',
+  intro:'Flutter DevTools is the one tool for all of this — widget inspector, performance timeline, network view, and memory profiling in one place.',
+  blocks:[
+    { h:'Launching DevTools', code:`flutter run
+# then press 'v' in the terminal to open DevTools,
+# or it opens automatically from your IDE's Flutter plugin` },
+    { h:'Logging', code:`import 'dart:developer' as developer;
+
+developer.log('fetched \${items.length} items', name: 'my_app.api');
+
+// quick and dirty, visible in flutter run output:
+debugPrint('value: \$value');` },
+    { h:'Tools', list:[
+      '<b>Widget Inspector</b> — click any widget on screen to see its position in the tree, its properties, and constraints.',
+      '<b>Performance view</b> — frame-by-frame timeline; flags jank and shows which widgets rebuilt that frame.',
+      '<b>Network view</b> — inspect HTTP calls made through <code>http</code>/<code>dio</code> without extra setup.',
+      'Hot reload (<code>r</code>) for UI tweaks, hot restart (<code>R</code>) when state/initialization logic changes.'
+    ]}
+  ]
+},
+{
+  id:'testing', name:'Testing', tag:'patrol', keywords:'widget test integration test patrol unit test',
+  intro:'Three layers: unit tests, widget tests (fast, no device needed), and integration tests (real device/simulator). Patrol has become the common pick for integration/E2E work.',
+  blocks:[
+    { h:'Widget test', code:`testWidgets('tapping + increments counter', (tester) async {
+  await tester.pumpWidget(const MaterialApp(home: Counter()));
+  expect(find.text('Count: 0'), findsOneWidget);
+
+  await tester.tap(find.byIcon(Icons.add));
+  await tester.pump();
+
+  expect(find.text('Count: 1'), findsOneWidget);
+});` },
+    { h:'Integration / E2E', p:'<code>integration_test</code> (official, bundled with the SDK) covers full-app flows on a real device/simulator. <b>Patrol</b> builds on top of it and adds native-level interactions (permission dialogs, notifications, other apps) that plain <code>integration_test</code> can\'t reach — it\'s become the default choice for anything beyond trivial flows.' },
+    { h:'Running tests', code:`flutter test                      # unit + widget tests
+flutter test integration_test/    # integration_test suite
+patrol test                       # Patrol-driven E2E` }
+  ]
+},
+{
+  id:'deploy', name:'Build & Deploy', tag:'flutter build', keywords:'ios android app store play store codemagic fastlane cocoapods spm',
+  intro:'Flutter builds straight to native app bundles for each platform; CI/CD is typically Codemagic (Flutter-native) or Fastlane bolted onto a generic CI.',
+  blocks:[
+    { h:'Build commands', code:`flutter build apk --release          # Android APK
+flutter build appbundle --release    # Android App Bundle (Play Store)
+flutter build ipa --release          # iOS .ipa (needs macOS + Xcode)` },
+    { h:'CI/CD', p:'<b>Codemagic</b> is purpose-built for Flutter (detects your project, handles signing well). <b>Fastlane</b> is the generic mobile option if you\'re already standardized on it from native iOS/Android work.' },
+    { h:'Notes', list:[
+      '<b>CocoaPods is being phased out</b> — it stopped accepting updates as of December 2026. <b>Swift Package Manager</b> is now the recommended way to pull in iOS dependencies; new Flutter projects default to it, and existing ones should plan the migration.',
+      'App icons/splash: <code>flutter_launcher_icons</code> and <code>flutter_native_splash</code> packages generate all the platform-specific assets from one source image.',
+      'Env vars/secrets: <code>--dart-define</code> at build time, or <code>--dart-define-from-file</code> for a whole config file — never commit real secrets into source.'
+    ]}
+  ]
+},
+{
+  id:'gotchas', name:'Common Gotchas', tag:'!', keywords:'errors bugs fixes hot reload setstate context async',
+  intro:'The recurring issues that cost the most debugging time in practice.',
+  blocks:[
+    { h:'The usual suspects', list:[
+      '<b>"setState() called after dispose()"</b> — an async call resolves after the widget unmounted; guard with <code>if (!mounted) return;</code> before calling <code>setState</code>.',
+      '<b>Using BuildContext across an async gap</b>: re-check <code>context.mounted</code> after an <code>await</code> before using <code>context</code> again (navigation, <code>Theme.of(context)</code>, etc.).',
+      '<b>Hot reload doesn\'t pick up a change</b>: changes to <code>main()</code>, global/static state, or enum values need a hot <i>restart</i> (<code>R</code>), not reload.',
+      '<b>Overflow errors ("yellow and black stripes")</b>: usually an unconstrained child inside a <code>Row</code>/<code>Column</code> — wrap it in <code>Expanded</code>/<code>Flexible</code> or set an explicit size.',
+      '<b>RenderFlex children sizing wrong</b>: a <code>Column</code> inside a <code>Row</code> (or vice versa) with no <code>Expanded</code> can try to take infinite space — classic "unbounded height" crash.',
+      '<b>iOS build fails after adding a plugin</b>: run <code>cd ios && pod install</code> (for now) or check whether the plugin expects Swift Package Manager if you\'ve migrated.',
+      '<b>Keyboard covers a text field</b>: wrap the screen body in a <code>Scaffold</code> (its default <code>resizeToAvoidBottomInset: true</code> usually handles it) rather than reaching for manual padding first.'
+    ]}
+  ]
+},
+{
+  id:'stack', name:'Recommended Stack', tag:'late 2026', keywords:'baseline recommended libraries opinionated defaults riverpod go_router',
+  intro:'An opinionated default if you\'re starting fresh and don\'t have constraints pulling you elsewhere. Current as of Flutter 3.50 / Dart 3.14.',
+  blocks:[
+    { h:'Baseline', table:{
+      head:['Layer','Pick'],
+      rows:[
+        ['SDK','Flutter 3.50 stable, pinned per-project with FVM'],
+        ['Language','Dart 3.14 (null safety, pattern matching)'],
+        ['Navigation','go_router'],
+        ['State','Riverpod (flutter_riverpod + riverpod_generator)'],
+        ['Networking','dio'],
+        ['Local storage','hive_ce or drift, flutter_secure_storage for secrets'],
+        ['Design system','package:material_ui (or package:cupertino_ui for iOS-styled apps)'],
+        ['Testing','flutter_test + integration_test, Patrol for device-level E2E'],
+        ['CI/CD','Codemagic']
+      ]}}
+  ]
+}
+];
+
+/* ---------------- content data: Git ---------------- */
+const GIT_CATEGORIES = [
+{
+  id:'basics', name:'Everyday Basics', tag:'git status', keywords:'status add commit push pull clone init config',
+  intro:'The commands that make up 90% of a normal day — checking state, staging, committing, and syncing with the remote.',
+  blocks:[
+    { h:'Getting a repo', code:`git init                          # start a new repo here
+git clone <url>                   # copy a remote repo locally
+git clone <url> my-folder         # clone into a specific folder name` },
+    { h:'The daily loop', code:`git status                       # what's changed
+git add .                         # stage everything
+git add -p                       # stage interactively, hunk by hunk
+git add path/to/file              # stage one file
+git commit -m "message"
+git push                         # push current branch
+git pull --rebase                # pull without a merge-bubble commit` },
+    { h:'First-time setup', code:`git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+git config --global init.defaultBranch main
+git config --global pull.rebase true   # make --rebase the default for pull` },
+    { h:'Reading status & diffs', code:`git status -s                    # compact status
+git diff                          # unstaged changes
+git diff --staged                 # staged changes
+git diff main..feature/x          # diff between two branches` }
+  ]
+},
+{
+  id:'branching', name:'Branching', tag:'checkout', keywords:'branch checkout switch create delete rename',
+  intro:'Creating, switching, renaming and cleaning up branches — the modern switch/restore commands plus the classic checkout equivalents.',
+  blocks:[
+    { h:'Create & switch', code:`git checkout -b feature/new-screen      # create + switch (classic)
+git switch -c feature/new-screen        # create + switch (modern)
+git switch feature/new-screen           # switch to an existing branch
+git switch -                            # switch back to the previous branch` },
+    { h:'Listing & renaming', code:`git branch                        # list local branches
+git branch -a                     # list local + remote branches
+git branch -vv                    # list with last commit + tracking info
+git branch -m old-name new-name   # rename current branch
+git branch -m old-name new-name   # or rename any branch by naming it` },
+    { h:'Deleting', code:`git branch -d feature/old-screen        # delete local branch (safe — merged only)
+git branch -D feature/old-screen        # force delete local branch
+git push origin --delete feature/old    # delete the branch on the remote
+
+# clean up local branches whose remote has been deleted:
+git fetch -p
+git branch -vv | grep ': gone]' | awk '{print $1}' | xargs git branch -D` }
+  ]
+},
+{
+  id:'syncing', name:'Syncing & Rebase', tag:'rebase', keywords:'fetch pull push rebase merge conflict upstream tracking',
+  intro:'Keeping a branch current with main, and choosing between a clean linear history (rebase) or an honest merge-commit trail (merge).',
+  blocks:[
+    { h:'Fetch vs pull', p:'<code>git fetch</code> downloads remote changes but doesn\'t touch your working branch. <code>git pull</code> is <code>fetch</code> + <code>merge</code> (or <code>+ rebase</code> with <code>--rebase</code>) in one step.',
+      code:`git fetch origin                  # just download, don't merge
+git fetch -p                      # also prune deleted remote branches
+git pull                          # fetch + merge
+git pull --rebase                 # fetch + rebase (cleaner history)` },
+    { h:'Rebasing your branch on main', code:`git fetch origin
+git rebase origin/main            # replay your commits on top of main
+# ...resolve conflicts in a file, then:
+git add <file>
+git rebase --continue
+git rebase --abort                # bail out, back to where you started
+git rebase --skip                 # skip the current commit entirely` },
+    { h:'Merging instead', code:`git checkout main
+git pull
+git checkout feature/x
+git merge main                    # bring main's changes into your branch
+# or, from main, merge your feature in:
+git checkout main
+git merge feature/x` },
+    { h:'Setting up tracking', p:'If a local branch isn\'t tracking a remote one yet (common after pushing for the first time):',
+      code:`git push -u origin feature/new-screen   # push + set upstream in one go
+git branch --set-upstream-to=origin/feature/x   # set tracking on an existing branch` }
+  ]
+},
+{
+  id:'rewriting', name:'Rewriting History', tag:'rebase -i', keywords:'amend interactive rebase squash reset reword fixup',
+  intro:'Cleaning up commits before they go into a PR. Safe on a branch only you are working on — never rewrite history that others have already pulled.',
+  blocks:[
+    { h:'Amending the last commit', code:`git commit --amend                       # edit the last commit's message
+git commit --amend --no-edit             # add currently staged changes, keep the message` },
+    { h:'Interactive rebase', p:'Squash, reorder, reword, or drop any of your last N commits:',
+      code:`git rebase -i HEAD~5
+# opens an editor listing the last 5 commits — change "pick" to:
+#   squash (or s)  — combine into the previous commit
+#   reword (or r)  — keep the commit, edit its message
+#   drop   (or d)  — remove the commit entirely
+#   fixup  (or f)  — like squash, but discard this commit's message` },
+    { h:'Fixup + autosquash (the clean way to patch an earlier commit)', code:`git commit --fixup <sha>                 # marks this as a fixup for <sha>
+git rebase -i --autosquash <sha>~1        # auto-arranges and squashes it in` },
+    { h:'Resetting', table:{
+      head:['Command','Effect'],
+      rows:[
+        ['<code>git reset --soft HEAD~1</code>','Undo last commit, keep changes staged'],
+        ['<code>git reset --mixed HEAD~1</code>','Undo last commit, unstage changes (default mode)'],
+        ['<code>git reset --hard HEAD~1</code>','Undo last commit, <b>discard</b> the changes entirely']
+      ]}}
+  ]
+},
+{
+  id:'stashing', name:'Stashing', tag:'git stash', keywords:'stash shelve wip switching tasks',
+  intro:'Shelve work-in-progress changes without committing them, so you can switch tasks and come back later.',
+  blocks:[
+    { h:'Basic stash', code:`git stash                        # shelve all tracked changes
+git stash -u                     # also stash untracked files
+git stash push -m "wip: login"   # shelve with a label
+git stash list                   # see all stashes` },
+    { h:'Bringing changes back', code:`git stash pop                    # reapply the most recent stash + remove it from the list
+git stash apply                  # reapply the most recent stash, keep it in the list
+git stash apply stash@{1}        # reapply a specific stash by index
+git stash drop stash@{1}         # discard a specific stash
+git stash clear                  # discard all stashes` },
+    { h:'Inspecting a stash', code:`git stash show -p stash@{0}      # see the diff inside a stash
+git stash branch new-branch stash@{0}   # create a branch from a stash (useful on conflict)` }
+  ]
+},
+{
+  id:'history', name:'Inspecting History', tag:'git log', keywords:'log diff blame show graph history',
+  intro:'Finding out what happened, when, and who touched what — before you assume something is broken.',
+  blocks:[
+    { h:'Log', code:`git log                           # full history
+git log --oneline                 # one line per commit
+git log --oneline --graph --all   # compact visual history across branches
+git log -n 10                     # last 10 commits
+git log --author="name"           # commits by a specific author
+git log --since="2 weeks ago"` },
+    { h:'Diffing & file history', code:`git diff                           # unstaged changes
+git diff --staged                  # staged changes
+git diff HEAD~3                    # diff against 3 commits ago
+git log -p -- path/to/file         # full diff history of one file` },
+    { h:'Blame & show', code:`git blame path/to/file             # who last touched each line, and when
+git blame -L 10,25 path/to/file    # just lines 10–25
+git show <commit-sha>              # full diff of one commit
+git show <commit-sha>:path/to/file # that file's content at that commit` }
+  ]
+},
+{
+  id:'undoing', name:'Undoing Things', tag:'reflog', keywords:'undo revert reset restore reflog recover clean',
+  intro:'The "something went wrong, how do I get back" reference. Reset rewrites history; revert and restore are the safer, non-destructive options.',
+  blocks:[
+    { h:'Quick reference', table:{
+      head:['Situation','Command'],
+      rows:[
+        ['Discard unstaged changes in a file','<code>git restore file</code> (or <code>git checkout -- file</code>)'],
+        ['Unstage a file (keep the edits)','<code>git restore --staged file</code>'],
+        ['Discard ALL local changes','<code>git reset --hard</code>'],
+        ['Remove untracked files too (build junk, stray files)','<code>git clean -fd</code> (run <code>-n</code> first to dry-run)'],
+        ['Undo a commit that\'s already pushed/shared','<code>git revert &lt;sha&gt;</code> (adds a new commit, doesn\'t rewrite history)'],
+        ['Recover a commit you thought was lost','<code>git reflog</code>, then <code>git reset --hard &lt;sha&gt;</code>'],
+        ['Recover a deleted branch','<code>git reflog</code> to find its last commit, then <code>git branch recovered-name &lt;sha&gt;</code>']
+      ]}},
+    { h:'git reflog — the safety net', p:'Git keeps a log of everywhere <code>HEAD</code> has pointed, even after a hard reset or a deleted branch. This is how you recover from almost any local mistake:',
+      code:`git reflog
+# e3f1a2c HEAD@{0}: reset: moving to HEAD~1
+# a9c8d31 HEAD@{1}: commit: add login screen
+git reset --hard a9c8d31   # jump back to before the reset` }
+  ]
+},
+{
+  id:'collab', name:'GitHub CLI & Workflow', tag:'gh', keywords:'github cli pull request pr fork remote origin upstream',
+  intro:'Working with PRs and remotes without leaving the terminal, plus the day-to-day remote-management commands.',
+  blocks:[
+    { h:'GitHub CLI', code:`gh auth login                     # one-time setup
+gh repo clone owner/repo
+gh pr create                      # open a PR from the current branch
+gh pr create --fill               # use the last commit's message as title/body
+gh pr view --web                  # open the PR in the browser
+gh pr checkout 123                # check out someone else's PR locally
+gh pr merge --squash              # merge a PR, squashing commits` },
+    { h:'Remotes', code:`git remote -v                     # list remotes
+git remote add upstream <url>     # add a second remote (common for forks)
+git fetch upstream
+git rebase upstream/main          # sync a fork with the original repo` },
+    { h:'Aliases worth setting up', code:`git config --global alias.co checkout
+git config --global alias.br branch
+git config --global alias.st status
+git config --global alias.cm "commit -m"
+git config --global alias.lg "log --oneline --graph --all"` }
+  ]
+},
+{
+  id:'mobile-gitignore', name:'Mobile Project Gotchas', tag:'.gitignore', keywords:'gitignore pods gradle lockfile dart_tool fvm lfs',
+  intro:'What belongs in version control on a React Native or Flutter project, and the conflict situations that come up specifically because of native tooling.',
+  blocks:[
+    { h:'What NOT to commit — React Native', list:[
+      '<code>node_modules/</code>, <code>ios/Pods/</code>, <code>android/.gradle/</code>, and build output — the template\'s default <code>.gitignore</code> covers these, don\'t remove those lines.',
+      'If <code>ios/Podfile.lock</code> or a Gradle lockfile changed on pull, re-run <code>pod install</code> / let Gradle re-sync before assuming something\'s broken.',
+      'Merge conflicts in <code>package-lock.json</code>/<code>yarn.lock</code>/<code>pnpm-lock.yaml</code>: usually safest to take one side fully, then re-run install rather than hand-editing the lockfile.',
+      'A merge conflict in <code>ios/*.pbxproj</code> after adding/removing a native dependency: easier to re-run <code>pod install</code>/prebuild than to hand-resolve the Xcode project file diff.'
+    ]},
+    { h:'What NOT to commit — Flutter', list:[
+      '<code>build/</code>, <code>.dart_tool/</code>, <code>ios/Pods/</code>, <code>android/.gradle/</code>, <code>.flutter-plugins*</code> — covered by <code>flutter create</code>\'s default <code>.gitignore</code>.',
+      '<b>Do</b> commit <code>pubspec.lock</code> for an app (reproducible builds); it\'s conventional <i>not</i> to commit it for a published package/plugin.',
+      'If <code>pubspec.lock</code> conflicts on merge, take one side then run <code>flutter pub get</code> rather than hand-editing it.',
+      'A merge conflict in <code>ios/Runner.xcodeproj/project.pbxproj</code> after adding a plugin: re-run <code>flutter pub get</code>/<code>pod install</code> and let it regenerate.',
+      'Using FVM to pin the SDK version? Commit <code>.fvmrc</code> / <code>.fvm/fvm_config.json</code> so the whole team builds against the same version.'
+    ]},
+    { h:'Shared concerns', list:[
+      'Large binary assets (fonts, images, Lottie files) bloat history fast — reach for <b>Git LFS</b> once a repo starts feeling heavy to clone.',
+      'Keep secrets (API keys, signing certs) out of git entirely — use <code>.env</code> files (gitignored) or your CI\'s secret store, not a "private" branch.',
+      'A <code>.gitattributes</code> file with <code>* text=auto eol=lf</code> avoids line-ending diffs between teammates on Windows vs macOS/Linux.'
+    ]}
+  ]
+}
+];
+
+const DATA = {
+  rn: { label:'React Native', categories: RN_CATEGORIES },
+  flutter: { label:'Flutter', categories: FLUTTER_CATEGORIES },
+  git: { label:'Git', categories: GIT_CATEGORIES }
+};
+
+/* ---------------- render ---------------- */
+const sidebar = document.getElementById('sidebar');
+const content = document.getElementById('content');
+const search = document.getElementById('search');
+const pagefoot = document.getElementById('pagefoot');
+const fwTabs = document.getElementById('fw-tabs');
+const menuBtn = document.getElementById('menu-btn');
+const backdrop = document.getElementById('sidebar-backdrop');
+
+let currentFw = 'rn';
+
+/* ---------------- mobile drawer ---------------- */
+function openDrawer(){
+  sidebar.classList.add('open');
+  backdrop.classList.add('open');
+}
+function closeDrawer(){
+  sidebar.classList.remove('open');
+  backdrop.classList.remove('open');
+}
+menuBtn.addEventListener('click', ()=>{
+  sidebar.classList.contains('open') ? closeDrawer() : openDrawer();
+});
+backdrop.addEventListener('click', closeDrawer);
+window.addEventListener('keydown', (e)=>{ if (e.key === 'Escape') closeDrawer(); });
+
+function blockToHtml(b){
+  let out = '<section class="block">';
+  out += '<h2>'+b.h+'</h2>';
+  if (b.p) out += '<p>'+b.p+'</p>';
+  if (b.code) out += code(b.code);
+  if (b.list) out += '<ul>'+b.list.map(li=>'<li>'+li+'</li>').join('')+'</ul>';
+  if (b.table){
+    out += '<table><thead><tr>'+b.table.head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>';
+    out += b.table.rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('');
+    out += '</tbody></table>';
+  }
+  out += '</section>';
+  return out;
+}
+
+function currentCategories(){
+  return DATA[currentFw].categories;
+}
+
+function renderCategory(id, opts){
+  opts = opts || {};
+  const cat = currentCategories().find(c=>c.id===id);
+  if (!cat) return;
+  document.querySelectorAll('.cat-item').forEach(el=>{
+    el.classList.toggle('active', el.dataset.id===id);
+  });
+  let html = '<p class="eyebrow">'+cat.tag+'</p>';
+  html += '<h1 class="page-title">'+cat.name+'</h1>';
+  html += '<p class="page-intro">'+cat.intro+'</p>';
+  html += cat.blocks.map(blockToHtml).join('');
+  content.style.animation = 'none';
+  content.offsetHeight; /* reflow to restart animation */
+  content.style.animation = '';
+  content.innerHTML = html;
+  if (!opts.silent) history.replaceState(null,'','#'+currentFw+'-'+id);
+}
+
+function buildSidebar(){
+  sidebar.innerHTML = '';
+  currentCategories().forEach(cat=>{
+    const btn = document.createElement('button');
+    btn.className = 'cat-item';
+    btn.dataset.id = cat.id;
+    btn.dataset.search = (cat.name+' '+cat.tag+' '+cat.keywords).toLowerCase();
+    btn.innerHTML = '<span>'+cat.name+'</span><span class="tag">'+cat.tag+'</span>';
+    btn.addEventListener('click', ()=>{ renderCategory(cat.id); closeDrawer(); });
+    sidebar.appendChild(btn);
+  });
+  const empty = document.createElement('div');
+  empty.className = 'no-results';
+  empty.textContent = 'No matching categories';
+  empty.id = 'no-results';
+  sidebar.appendChild(empty);
+  search.value = '';
+}
+
+function updateTabs(){
+  fwTabs.querySelectorAll('.fw-tab').forEach(btn=>{
+    btn.classList.toggle('active', btn.dataset.fw === currentFw);
+  });
+}
+
+function updateFooter(){
+  pagefoot.textContent = currentCategories().length + ' categories · ' + DATA[currentFw].label + ' · click any to jump straight to it';
+}
+
+function switchFramework(fw, opts){
+  opts = opts || {};
+  if (!DATA[fw]) return;
+  currentFw = fw;
+  updateTabs();
+  updateFooter();
+  buildSidebar();
+  try { localStorage.setItem('cheatsheet-fw', fw); } catch (e) {}
+  const first = currentCategories()[0].id;
+  renderCategory(opts.catId && currentCategories().some(c=>c.id===opts.catId) ? opts.catId : first, { silent: true });
+  if (!opts.silent) history.replaceState(null,'','#'+fw+'-'+(opts.catId || first));
+  closeDrawer();
+}
+
+fwTabs.querySelectorAll('.fw-tab').forEach(btn=>{
+  btn.addEventListener('click', ()=>switchFramework(btn.dataset.fw));
+});
+
+search.addEventListener('input', ()=>{
+  const q = search.value.trim().toLowerCase();
+  let visible = 0;
+  document.querySelectorAll('.cat-item').forEach(el=>{
+    const match = !q || el.dataset.search.includes(q);
+    el.classList.toggle('hidden', !match);
+    if (match) visible++;
+  });
+  document.getElementById('no-results').style.display = visible===0 ? 'block' : 'none';
+});
+
+/* ---------------- initial load ---------------- */
+(function init(){
+  let fw = 'rn', catId = null;
+  if (location.hash){
+    const parts = location.hash.slice(1).split('-');
+    const maybeFw = parts[0];
+    if (DATA[maybeFw]){
+      fw = maybeFw;
+      catId = parts.slice(1).join('-') || null;
+    }
+  } else {
+    try {
+      const saved = localStorage.getItem('cheatsheet-fw');
+      if (saved && DATA[saved]) fw = saved;
+    } catch (e) {}
+  }
+  switchFramework(fw, { catId, silent: true });
+})();
+</script>
+</body>
+</html>
